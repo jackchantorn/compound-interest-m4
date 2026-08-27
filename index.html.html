@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องมือดอกเบี้ยทบต้น ม.4</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f4f7fb;color:#172033}
+  .wrap{max-width:1050px;margin:auto;padding:24px}
+  .hero{background:linear-gradient(135deg,#164e63,#0f766e);color:white;border-radius:22px;padding:28px;margin-bottom:20px}
+  h1{margin:0 0 8px;font-size:30px}.sub{opacity:.92}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+  .card{background:white;border-radius:18px;padding:22px;box-shadow:0 5px 20px #0f172a12}
+  h2{margin-top:0;font-size:21px}
+  label{display:block;font-weight:700;margin:14px 0 7px}
+  input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:17px}
+  input:focus{outline:2px solid #99f6e4;border-color:#0f766e}
+  button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:11px;background:#0f766e;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+  button:hover{background:#115e59}
+  .formula{font-size:27px;text-align:center;background:#f0fdfa;padding:18px;border-radius:14px;margin:10px 0 18px;font-weight:700}
+  .result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{background:#f8fafc;border-radius:12px;padding:14px}.box small{color:#64748b}.value{font-size:23px;font-weight:800;margin-top:5px}
+  canvas{width:100%;height:330px;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
+  .tip{margin-top:16px;background:#fff7ed;border-left:5px solid #f97316;padding:14px;border-radius:10px}
+  .vars{font-size:15px;line-height:1.7;color:#475569}
+  @media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{padding:14px}.hero{padding:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>💰 เครื่องมือดอกเบี้ยทบต้น</h1>
+    <div class="sub">คณิตศาสตร์ ม.4 • เลขยกกำลัง • เรียนรู้การออมผ่านการทดลองด้วยตัวเลข</div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>📝 กรอกข้อมูล</h2>
+      <label for="P">1. เงินต้น (บาท)</label>
+      <input id="P" type="number" min="0" step="100" value="10000">
+
+      <label for="i">2. ผลตอบแทนรายปี (%)</label>
+      <input id="i" type="number" min="0" step="0.1" value="5">
+
+      <label for="n">3. ระยะเวลา (ปี)</label>
+      <input id="n" type="number" min="0" step="1" value="10">
+
+      <button onclick="calculate()">คำนวณเงินสะสม</button>
+
+      <div class="tip">
+        <b>ลองคิดดู 💡</b><br>
+        ถ้าเพิ่มเงินต้นหรือเพิ่มระยะเวลา ผลลัพธ์เปลี่ยนไปอย่างไร?
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📐 สูตรดอกเบี้ยทบต้น</h2>
+      <div class="formula">S = P(1 + i)<sup>n</sup></div>
+
+      <div class="vars">
+        <b>P</b> = เงินต้น &nbsp; | &nbsp;
+        <b>i</b> = อัตราผลตอบแทนต่อปีในรูปทศนิยม &nbsp; | &nbsp;
+        <b>n</b> = จำนวนปี &nbsp; | &nbsp;
+        <b>S</b> = เงินสะสมสิ้นงวด
+      </div>
+
+      <h2 style="margin-top:22px">📊 ผลลัพธ์</h2>
+      <div class="result">
+        <div class="box"><small>เงินต้น P</small><div class="value" id="pOut">-</div></div>
+        <div class="box"><small>อัตราผลตอบแทน i</small><div class="value" id="iOut">-</div></div>
+        <div class="box"><small>ระยะเวลา n</small><div class="value" id="nOut">-</div></div>
+        <div class="box"><small>เงินสะสมสิ้นงวด S</small><div class="value" id="sOut">-</div></div>
+      </div>
+
+      <h2 style="margin-top:24px">📈 กราฟการเติบโตของเงินออม</h2>
+      <canvas id="chart" width="900" height="330"></canvas>
+    </section>
+  </div>
+</div>
+
+<script>
+function money(x){return new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x)}
+function calculate(){
+  const P=Math.max(0,Number(document.getElementById('P').value)||0);
+  const rate=Math.max(0,Number(document.getElementById('i').value)||0);
+  const n=Math.max(0,Math.floor(Number(document.getElementById('n').value)||0));
+  const i=rate/100;
+  const S=P*Math.pow(1+i,n);
+
+  document.getElementById('pOut').textContent=money(P)+" บาท";
+  document.getElementById('iOut').textContent=rate+"%";
+  document.getElementById('nOut').textContent=n+" ปี";
+  document.getElementById('sOut').textContent=money(S)+" บาท";
+  draw(P,i,n);
+}
+function draw(P,i,n){
+  const c=document.getElementById('chart'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  const pad={l:65,r:25,t:25,b:50}, w=c.width-pad.l-pad.r,h=c.height-pad.t-pad.b;
+  const vals=[]; for(let y=0;y<=n;y++) vals.push(P*Math.pow(1+i,y));
+  const max=Math.max(...vals,1);
+
+  ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;
+  for(let k=0;k<=5;k++){
+    const y=pad.t+h*k/5;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+w,y);ctx.stroke();
+    ctx.fillStyle="#64748b";ctx.font="13px Arial";ctx.textAlign="right";
+    ctx.fillText(money(max*(1-k/5)),pad.l-8,y+4);
+  }
+
+  ctx.strokeStyle="#0f766e";ctx.lineWidth=4;ctx.beginPath();
+  vals.forEach((v,idx)=>{
+    const x=pad.l+(n?idx/n:0)*w, y=pad.t+h-(v/max)*h;
+    if(idx===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });ctx.stroke();
+
+  ctx.fillStyle="#0f766e";
+  vals.forEach((v,idx)=>{
+    const x=pad.l+(n?idx/n:0)*w, y=pad.t+h-(v/max)*h;
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+  });
+
+  ctx.fillStyle="#334155";ctx.font="14px Arial";ctx.textAlign="center";
+  const labels=Math.min(n,10);
+  for(let k=0;k<=labels;k++){
+    const yr=Math.round(n*k/labels),x=pad.l+(n?yr/n:0)*w;
+    ctx.fillText("ปี "+yr,x,c.height-18);
+  }
+  ctx.textAlign="left";ctx.fillStyle="#475569";ctx.font="bold 14px Arial";
+  ctx.fillText("เงินสะสม (บาท)",pad.l,16);
+}
+calculate();
+</script>
+</body>
+</html>
